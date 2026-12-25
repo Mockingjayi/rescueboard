@@ -52,8 +52,14 @@ function checkKey_(provided) {
   if (!provided || String(provided) !== expected) throw new Error("Invalid sync key.");
 }
 
+function spreadsheet_() {
+  var id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function sheet_(name) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  var sheet = spreadsheet_().getSheetByName(name);
   if (!sheet) throw new Error("Missing sheet tab: " + name);
   return sheet;
 }
