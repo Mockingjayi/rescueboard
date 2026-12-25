@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 188" role="img" aria-label="Illustrated pharmacy shelves">
+  <rect width="320" height="188" rx="14" fill="#123c30"/>
+  <circle cx="278" cy="34" r="25" fill="#1b4d3e"/>
+  <path d="M278 20v28M264 34h28" stroke="#d9eadf" stroke-width="7" stroke-linecap="round"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="28" y="52" width="264" height="7" rx="3.5" fill="#d8c9a3"/>
+    <rect x="28" y="108" width="264" height="7" rx="3.5" fill="#d8c9a3"/>
+    <rect x="28" y="164" width="264" height="7" rx="3.5" fill="#d8c9a3"/>
+    <!-- top shelf -->
+    <rect x="42" y="24" width="28" height="28" rx="3" fill="#e9dfc8"/>
+    <path d="M48 33h16M48 40h11" stroke="#8a7a55" stroke-width="3"/>
+    <path d="M86 52V31h7v-7h10v7h7v21z" fill="#7fb69e"/>
+    <rect x="91" y="38" width="14" height="9" rx="2" fill="#eef5ef"/>
+    <rect x="124" y="20" width="34" height="32" rx="3" fill="#c96f4a"/>
+    <path d="M132 31h18M132 39h12" stroke="#f3d9c8" stroke-width="3"/>
+    <path d="M172 52V28h24v24z" fill="#e8f2ee"/>
+    <path d="M184 33v13M178 39h12" stroke="#0e5c46" stroke-width="4"/>
+    <rect x="210" y="27" width="22" height="25" rx="3" fill="#d9b45b"/>
+    <path d="M216 36h10M216 43h7" stroke="#7c6425" stroke-width="3"/>
+    <!-- middle shelf -->
+    <path d="M44 108V82h8v-8h12v8h8v26z" fill="#dfe9df"/>
+    <rect x="50" y="90" width="16" height="11" rx="2" fill="#b7cdbd"/>
+    <rect x="88" y="76" width="38" height="32" rx="3" fill="#2e7d68"/>
+    <path d="M97 88h20M97 96h13" stroke="#d9eadf" stroke-width="3"/>
+    <rect x="140" y="84" width="26" height="24" rx="3" fill="#e9dfc8"/>
+    <path d="M153 89v13M147 95h12" stroke="#b42318" stroke-width="4"/>
+    <path d="M182 108V80h7v-7h11v7h7v28z" fill="#c96f4a"/>
+    <rect x="188" y="90" width="13" height="10" rx="2" fill="#f7e3d5"/>
+    <rect x="222" y="78" width="46" height="30" rx="3" fill="#8fb8a8"/>
+    <path d="M232 89h26M232 97h17" stroke="#173f33" stroke-width="3"/>
+    <!-- bottom shelf -->
+    <rect x="42" y="132" width="44" height="32" rx="3" fill="#e8f2ee"/>
+    <path d="M52 144h24M52 152h15" stroke="#5d7a6c" stroke-width="3"/>
+    <path d="M102 164v-25h8v-8h12v8h8v25z" fill="#d9b45b"/>
+    <rect x="108" y="147" width="16" height="10" rx="2" fill="#f5ead0"/>
+    <rect x="146" y="136" width="30" height="28" rx="3" fill="#7fb69e"/>
+    <path d="M154 147h14M154 154h9" stroke="#173f33" stroke-width="3"/>
+    <rect x="190" y="128" width="36" height="36" rx="3" fill="#e9dfc8"/>
+    <path d="M208 137v17M200 145h16" stroke="#0e5c46" stroke-width="4"/>
+    <path d="M242 164v-22h24v22z" fill="#b7cdbd"/>
+    <path d="M249 151h10M249 158h7" stroke="#31594a" stroke-width="3"/>
+  </g>
+</svg>

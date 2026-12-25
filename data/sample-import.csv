@@ -1,0 +1,4 @@
+Product,Batch,Quantity,Unit cost NGN,Expiry date,Supplier,Shelf location,Action status
+Paracetamol 500mg tablets,PCM-2408,120,450,2027-01,Supplier A,Shelf A1,Needs review
+Cetirizine 10mg tablets,CET-077,90,600,2027-01-05,Supplier B,Shelf B1,Move to front
+Glucose test strips,GLU-276,25,5200,2027-02,Supplier D,Shelf C3,Return requested

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e3b2e">
+  <meta name="description" content="RescueBoard helps small pharmacies give every at risk batch a path to resolution. Synthetic demo data only.">
+  <title>RescueBoard: Pharmacy Expiry Console</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary">
+      <a class="brand" href="#dashboard" data-nav="dashboard" aria-label="RescueBoard home">
+        <span class="brand-mark" aria-hidden="true">RB</span>
+        <span class="brand-text"><strong>RescueBoard</strong><small>Pharmacy expiry console</small></span>
+      </a>
+      <nav class="side-nav" aria-label="App views">
+        <a href="#dashboard" data-nav="dashboard"><span aria-hidden="true">⌂</span>Dashboard</a>
+        <a href="#batches" data-nav="batches"><span aria-hidden="true">▦</span>Batches</a>
+        <a href="#board" data-nav="board"><span aria-hidden="true">▥</span>Action Board</a>
+        <a href="#suppliers" data-nav="suppliers"><span aria-hidden="true">◉</span>Suppliers</a>
+        <a href="#data" data-nav="data"><span aria-hidden="true">⛁</span>Data</a>
+      </nav>
+      <figure class="shelf-art" aria-hidden="true">
+        <img src="assets/pharmacy-shelves.svg" alt="">
+        <figcaption>Every shelf. Every batch. A next action.</figcaption>
+      </figure>
+      <div class="side-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div>
+          <strong>Synthetic demo</strong>
+          <p>Stored in this browser only. No Airtable. No Sheets. No server yet.</p>
+        </div>
+      </div>
+      <p class="side-foot">Expected impact only, not yet measured.</p>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="title-block">
+          <p class="eyebrow" id="viewEyebrow">Dashboard</p>
+          <h1 id="viewTitle">Stock at risk, with a next action for every batch.</h1>
+          <p class="subtitle" id="asOfLabel">Loading demo data.</p>
+        </div>
+        <div class="top-actions">
+          <button class="button ghost" type="button" data-action="export">Export CSV</button>
+          <button class="button ghost" type="button" data-action="reset">Reset demo</button>
+          <a class="button primary" href="#data" data-open-add>Add batch</a>
+          <button id="installBtn" class="button primary" hidden>Install app</button>
+        </div>
+      </header>
+
+      <main id="mainContent">
+        <div class="view view-dashboard" data-view-panel="dashboard">
+        <section id="overview" class="section" aria-labelledby="overviewTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="overviewTitle">Overview</h2>
+              <p>Entered cost only. Tap any figure to jump to filtered batches.</p>
+            </div>
+            <span class="demo-pill">48 synthetic batches</span>
+          </div>
+          <div id="overviewStats" class="kpi-strip"></div>
+          <div id="moneyStates" class="money-strip" aria-label="Honest money states"></div>
+        </section>
+
+        <div class="split split-main">
+          <section id="today" class="panel section" aria-labelledby="todayTitle">
+            <div class="panel-head">
+              <div>
+                <h2 id="todayTitle">Todays 5</h2>
+                <p>Do these first. Ranked by expiry urgency and value.</p>
+              </div>
+              <span class="panel-tag">FEFO queue</span>
+            </div>
+            <div id="todaysFive" class="today-list"></div>
+          </section>
+
+          <section id="shelves" class="panel section" aria-labelledby="shelfTitle">
+            <div class="panel-head">
+              <div>
+                <h2 id="shelfTitle">Shelf Radar</h2>
+                <p>Planogram summary. Tap a shelf to jump to its batches.</p>
+              </div>
+              <span class="panel-tag">Tap shelf</span>
+            </div>
+            <div id="shelfRadar" class="shelves"></div>
+            <div class="legend" aria-label="Bucket legend">
+              <span><i class="dot expired"></i>Expired</span>
+              <span><i class="dot urgent"></i>0 to 30d</span>
+              <span><i class="dot soon"></i>31 to 60d</span>
+              <span><i class="dot watch"></i>61 to 90d</span>
+              <span><i class="dot monitor"></i>Monitor</span>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel section" aria-labelledby="radarTitle">
+          <div class="panel-head">
+            <div>
+              <h2 id="radarTitle">Expiry radar</h2>
+              <p>Where the entered cost sits by time left. Tap a segment to jump to filtered batches.</p>
+            </div>
+          </div>
+          <div id="radar" class="radar"></div>
+        </section>
+
+        </div>
+
+        <div class="view" data-view-panel="board" hidden>
+        <section id="board" class="section" aria-labelledby="boardTitle">
+          <div class="section-head">
+            <div>
+              <h2 id="boardTitle">Rescue action board</h2>
+              <p>Expired batches cannot return to saleable states. Quarantine is the path.</p>
+            </div>
+            <p class="section-note">Tap a column head to jump to batches with that status.</p>
+          </div>
+          <div id="actionBoard" class="board"></div>
+        </section>
+
+        </div>
+
+        <div class="view" data-view-panel="batches" hidden>
+        <section id="batches" class="panel section" aria-labelledby="batchesTitle">
+          <div class="panel-head">
+            <div>
+              <h2 id="batchesTitle">Batches</h2>
+              <p id="batchCount">Loading batches.</p>
+            </div>
+            <div id="activeFilters" class="active-filters" aria-live="polite"></div>
+          </div>
+          <div class="toolbar" role="search">
+            <label class="search-field"><span>Search</span><input id="searchInput" type="search" placeholder="Product, batch, supplier, shelf"></label>
+            <label><span>Bucket</span>
+              <select id="bucketFilter">
+                <option value="">All buckets</option>
+                <option value="expired">Expired</option>
+                <option value="urgent">0 to 30 days</option>
+                <option value="soon">31 to 60 days</option>
+                <option value="watch">61 to 90 days</option>
+                <option value="monitor">Monitor</option>
+              </select>
+            </label>
+            <label><span>Shelf</span><select id="shelfFilter"><option value="">All shelves</option></select></label>
+            <label><span>Status</span><select id="statusFilter"><option value="">All statuses</option></select></label>
+            <label><span>Supplier</span><select id="supplierFilter"><option value="">All suppliers</option></select></label>
+            <button id="clearFilters" class="button ghost clear-button" type="button">Clear filters</button>
+          </div>
+          <div id="batchList" class="batch-table" role="table" aria-label="Batch list"></div>
+        </section>
+
+        </div>
+
+        <div class="view" data-view-panel="suppliers" hidden>
+        <div id="suppliers" class="split">
+          <section class="panel section" aria-labelledby="supplierChartTitle">
+            <div class="panel-head">
+              <div>
+                <h2 id="supplierChartTitle">Value at risk by supplier</h2>
+                <p>Entered cost only. Monitor stock excluded. Tap a supplier to jump to its batches.</p>
+              </div>
+            </div>
+            <div id="supplierChart" class="supplier-chart"></div>
+          </section>
+          <section class="panel section" aria-labelledby="activityTitle">
+            <div class="panel-head">
+              <div>
+                <h2 id="activityTitle">Activity</h2>
+                <p>Latest actions on this device.</p>
+              </div>
+            </div>
+            <div id="activityLog" class="activity"></div>
+          </section>
+        </div>
+
+        </div>
+
+        <div class="view" data-view-panel="data" hidden>
+        <section id="data" class="panel data-panel section" aria-labelledby="dataTitle">
+          <div class="data-copy">
+            <p class="eyebrow">Data source</p>
+            <h2 id="dataTitle">Where is this data stored?</h2>
+            <p><strong>Right now: in this browser, on this device only.</strong> Version 1 uses synthetic demo batches saved to browser localStorage. There is no Airtable base, no Google Sheet, and no server database connected yet. That is deliberate, so anyone can open the demo with no account and no keys.</p>
+            <p>Phase 2 can connect Google Sheets or Airtable for shared staff data, then Telegram alerts and an n8n escalation workflow. Until then, use Export CSV to take a copy out, and Reset demo to restore the 48 synthetic batches.</p>
+            <div class="button-row">
+              <button class="button primary" type="button" data-action="export">Export CSV</button>
+              <button class="button ghost" type="button" data-action="reset">Reset synthetic demo</button>
+            </div>
+            <p id="importMessage" class="muted" role="status"></p>
+          </div>
+          <div class="data-tools">
+            <details class="tool-disclosure" id="add-batch">
+              <summary>Add a batch manually</summary>
+              <form id="addForm">
+                <label><span>Product</span><input name="product" required placeholder="Product name"></label>
+                <label><span>Batch code</span><input name="batchCode" required placeholder="Batch code"></label>
+                <div class="form-row">
+                  <label><span>Quantity</span><input name="quantity" type="number" min="0" step="1" required></label>
+                  <label><span>Unit cost NGN</span><input name="unitCost" type="number" min="0" step="1" required></label>
+                </div>
+                <div class="form-row">
+                  <label><span>Expiry month</span><input name="expiryDate" type="month" required></label>
+                  <label><span>Shelf</span><input name="shelf" required placeholder="Shelf A1"></label>
+                </div>
+                <div class="form-row">
+                  <label><span>Supplier</span><input name="supplier" required placeholder="Supplier A"></label>
+                  <label><span>Owner</span><input name="owner" placeholder="Owner"></label>
+                </div>
+                <p class="muted">Month expiry is treated as end of month. Confirm that rule with a pharmacist before real use.</p>
+                <button class="button primary" type="submit">Add batch</button>
+              </form>
+            </details>
+            <details class="tool-disclosure">
+              <summary>Import batches from CSV</summary>
+              <p class="muted">Columns: Product, Batch, Quantity, Unit cost NGN, Expiry date, Supplier, Shelf location, Action status. Expiry can be YYYY-MM-DD or YYYY-MM. Import replaces the demo list on this device only.</p>
+              <label class="file-label"><span>CSV file</span><input id="csvInput" type="file" accept=".csv,text/csv"></label>
+            </details>
+          </div>
+        </section>
+        </div>
+      </main>
+
+      <footer>
+        <p>RescueBoard open source demo. Synthetic data only. No medical advice. No compliance claims. Expected impact only, not yet measured.</p>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="App views">
+    <a href="#dashboard" data-nav="dashboard"><span aria-hidden="true">⌂</span><small>Dashboard</small></a>
+    <a href="#batches" data-nav="batches"><span aria-hidden="true">▦</span><small>Batches</small></a>
+    <a href="#board" data-nav="board"><span aria-hidden="true">▥</span><small>Board</small></a>
+    <a href="#suppliers" data-nav="suppliers"><span aria-hidden="true">◉</span><small>Suppliers</small></a>
+    <a href="#data" data-nav="data"><span aria-hidden="true">⛁</span><small>Data</small></a>
+  </nav>
+
+  <div id="detailOverlay" class="drawer-overlay" hidden>
+    <button class="drawer-backdrop" type="button" data-close-detail aria-label="Close batch detail"></button>
+    <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div id="detailContent"></div>
+    </section>
+  </div>
+
+  <script src="js/logic.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
