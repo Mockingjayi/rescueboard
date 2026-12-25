@@ -1,4 +1,4 @@
-const CACHE = "rescueboard-v5";
+const CACHE = "rescueboard-v6";
 const ASSETS = [
   ".",
   "index.html",

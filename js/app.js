@@ -3,7 +3,8 @@
   const L = window.RescueLogic;
   const STORAGE_KEY = "rescueboard-v2";
   const LEGACY_STORAGE_KEY = "rescueboard-v1";
-  const SYNC_STORAGE_KEY = "rescueboard-sync-v1";
+  const SYNC_SESSION_KEY = "rescueboard-sync-session-v1";
+  const LEGACY_SYNC_STORAGE_KEYS = ["rescueboard-sync-v1"];
   let syncConnection = loadSyncConnection();
   let syncPushTimer = null;
   let syncBusy = false;
@@ -147,14 +148,30 @@
   }
 
 
+  function clearLegacySyncConnection() {
+    LEGACY_SYNC_STORAGE_KEYS.forEach((key) => {
+      try { window.localStorage.removeItem(key); } catch (error) { console.warn(error); }
+    });
+  }
+
   function loadSyncConnection() {
+    clearLegacySyncConnection();
     try {
-      const saved = JSON.parse(safeStorageGet(SYNC_STORAGE_KEY) || "null");
+      const saved = JSON.parse(window.sessionStorage.getItem(SYNC_SESSION_KEY) || "null");
       if (saved && typeof saved.url === "string" && saved.url && typeof saved.key === "string" && saved.key) return saved;
     } catch (error) {
-      console.warn("Saved sync connection could not be read.", error);
+      console.warn("Session sync connection could not be read.", error);
     }
     return null;
+  }
+
+  function storeSessionSyncConnection() {
+    try {
+      if (syncConnection) window.sessionStorage.setItem(SYNC_SESSION_KEY, JSON.stringify(syncConnection));
+      else window.sessionStorage.removeItem(SYNC_SESSION_KEY);
+    } catch (error) {
+      console.warn("Session storage is blocked. Keeping sync connection in memory only.", error);
+    }
   }
 
   function setSyncStatus(text) {
@@ -239,25 +256,27 @@
     const save = el("syncSave");
     if (!save) return;
     renderSyncPanel();
-    if (syncConnection) setSyncStatus("Connected to a shared Sheet. Pulling latest batches...");
+    if (syncConnection) setSyncStatus("Connected for this session. Pulling latest batches...");
     save.addEventListener("click", async () => {
       const url = el("syncUrl").value.trim();
       const key = el("syncKey").value.trim();
       if (!url || !key) { setSyncStatus("Paste both the Apps Script URL and the sync key first."); return; }
       syncConnection = { url, key };
-      safeStorageSet(SYNC_STORAGE_KEY, JSON.stringify(syncConnection));
-      const ok = await pullFromSheet("connection saved");
-      if (!ok) setSyncStatus("Connection saved on this device, but pull failed. Check the URL, key, and Apps Script deployment, then Pull again.");
+      clearLegacySyncConnection();
+      storeSessionSyncConnection();
+      const ok = await pullFromSheet("session connection");
+      if (!ok) setSyncStatus("Connected for this session, but pull failed. Check the URL, key, and Apps Script deployment, then Pull again. Connection is not saved.");
     });
     el("syncPull").addEventListener("click", () => pullFromSheet("manual pull"));
     el("syncPush").addEventListener("click", () => pushToSheet("manual push"));
     el("syncDisconnect").addEventListener("click", () => {
       syncConnection = null;
       window.clearTimeout(syncPushTimer);
-      try { window.localStorage.removeItem(SYNC_STORAGE_KEY); } catch (error) { console.warn(error); }
+      storeSessionSyncConnection();
+      clearLegacySyncConnection();
       el("syncUrl").value = "";
       el("syncKey").value = "";
-      setSyncStatus("Disconnected. Demo mode on this device. The shared Sheet was not changed.");
+      setSyncStatus("Disconnected. Connection cleared from this session. Demo mode on this device. The shared Sheet was not changed.");
     });
   }
 
