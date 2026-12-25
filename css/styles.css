@@ -373,6 +373,10 @@ form { display: grid; gap: 12px; }
 .tool-disclosure form, .tool-disclosure > p, .tool-disclosure .file-label { margin: 0 16px 16px; }
 .sync-box { margin: 0 16px 16px; display: grid; gap: 10px; }
 .sync-box p { margin: 0; }
+.sync-remember { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.sync-remember input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.sync-remember span { display: grid; gap: 2px; }
+.sync-remember small { color: var(--muted); line-height: 1.45; }
 .file-label { margin-top: 12px; }
 
 footer { border-top: 1px solid var(--line); padding: 18px clamp(18px, 3.5vw, 40px) 26px; color: var(--muted); font-size: 12.5px; }

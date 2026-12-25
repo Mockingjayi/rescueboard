@@ -98,7 +98,7 @@ RescueBoard can connect to one shared Google Sheet through a bound Apps Script w
 
 Setup guide: `apps-script/README.md`. Backend code: `apps-script/Code.gs`. In short: paste Code.gs into the spreadsheet Apps Script editor, set a private `SYNC_KEY` script property, deploy as a web app, then paste the web app URL and key into RescueBoard Data view, Connect shared Sheet, on each device.
 
-Honest limits: this is demo grade security. The connection URL and key live only in memory and sessionStorage for that browser session. Closing the tab or browser clears them, so paste again next visit. This is safer on shared devices. Anyone with the URL and key can read and write that sheet. Rotate the key if it leaks. Keep real client stock out of a demo sheet.
+Honest limits: this is demo grade security. Connection saving is the user's choice. Remember on this device is checked by default and saves the URL and key in that browser localStorage, so the app pulls on load. Uncheck it on a shared pharmacy device and the connection lives only in sessionStorage for that session. Disconnect clears both. Anyone with the URL and key can read and write that sheet. Rotate the key if it leaks. Keep real client stock out of a demo sheet.
 
 ## Later adapters
 

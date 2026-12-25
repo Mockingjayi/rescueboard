@@ -186,7 +186,7 @@
             <p class="eyebrow">Data source</p>
             <h2 id="dataTitle">Where is this data stored?</h2>
             <p><strong>Default: in this browser, on this device only.</strong> Public visitors get synthetic demo batches saved to browser localStorage, with no account and no keys.</p>
-            <p>Phase 2 adds optional shared data. Connect your own Google Sheet through its Apps Script web app below, and Windows and phone work from the same batches. Your URL and sync key are kept for this browser session only and are not saved. Closing the tab or browser clears them, which is safer on shared devices. They are never built into the public demo.</p>
+            <p>Phase 2 adds optional shared data. Connect your own Google Sheet through its Apps Script web app below, and Windows and phone work from the same batches. You choose whether the connection is remembered on this device. Leave Remember on this device checked on your own computer or phone. Uncheck it on a shared pharmacy device, then the connection lasts only this session. URL and key are never built into the public demo.</p>
             <div class="button-row">
               <button class="button primary" type="button" data-action="export">Export CSV</button>
               <button class="button ghost" type="button" data-action="reset">Reset synthetic demo</button>
@@ -197,11 +197,12 @@
             <details class="tool-disclosure" id="connect-sheet" open>
               <summary>Connect shared Sheet</summary>
               <div class="sync-box">
-                <p class="muted">Paste your Apps Script web app URL and private sync key. The connection is not saved. Paste again on your next visit. Safer on shared devices. Setup guide: apps-script/README.md in the repo. Demo mode stays on until you connect.</p>
+                <p class="muted">Paste your Apps Script web app URL and private sync key. Setup guide: apps-script/README.md in the repo. Demo mode stays on until you connect.</p>
                 <label><span>Apps Script URL</span><input id="syncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
                 <label><span>Sync key</span><input id="syncKey" type="password" placeholder="Private sync key" autocomplete="off"></label>
+                <label class="sync-remember"><input id="syncRemember" type="checkbox" checked><span><strong>Remember on this device</strong><small>Leave checked on your own computer or phone. Uncheck on a shared pharmacy device, then connection lasts only this session.</small></span></label>
                 <div class="button-row">
-                  <button class="button primary small" type="button" id="syncSave">Connect for this session</button>
+                  <button class="button primary small" type="button" id="syncSave">Connect</button>
                   <button class="button ghost small" type="button" id="syncPull">Pull from Sheet</button>
                   <button class="button ghost small" type="button" id="syncPush">Push to Sheet</button>
                   <button class="button ghost small" type="button" id="syncDisconnect">Disconnect</button>
