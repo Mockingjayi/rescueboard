@@ -86,13 +86,21 @@ A sample file is in `data/sample-import.csv`. Synthetic demo source data is in `
 
 ## Limitations
 
-1. Single device demo. Data is stored in localStorage, not shared across staff phones.
+1. Default demo is single device localStorage. Shared staff data needs the optional Phase 2 Sheet connection on each device.
 2. No logins, roles, audit grade history, barcode scanning, POS, sales, or dispensing.
 3. Value at risk uses entered unit cost. It is not audited loss.
 4. Demo expiry dates are generated from today using offsets, so the demo never goes stale.
 5. Licensed under the MIT License. See `LICENSE`.
 
-## Phase 2 adapters
+## Phase 2: shared Sheet sync
+
+RescueBoard can connect to one shared Google Sheet through a bound Apps Script web app, so Windows and phone work from the same batches. Demo mode remains the default for public visitors. No sheet URL or key is built into this repo or the public demo.
+
+Setup guide: `apps-script/README.md`. Backend code: `apps-script/Code.gs`. In short: paste Code.gs into the spreadsheet Apps Script editor, set a private `SYNC_KEY` script property, deploy as a web app, then paste the web app URL and key into RescueBoard Data view, Connect shared Sheet, on each device.
+
+Honest limits: this is demo grade security. The key lives in browser localStorage on connected devices. Anyone with the URL and key can read and write that sheet. Rotate the key if it leaks. Keep real client stock out of a demo sheet.
+
+## Later adapters
 
 Good next steps, each as a separate issue:
 
@@ -100,7 +108,6 @@ Good next steps, each as a separate issue:
 2. Telegram alerts: weekly digest and urgent 30 day alerts with inline action buttons.
 3. Gemini drafts: optional AI polish for supplier drafts, with human approval and no key in browser code.
 4. n8n workflow: scheduled digest, escalation for overdue actions, and supplier follow up.
-5. Google Sheets adapter: shared low cost storage for a small pilot.
 6. Snap to Log: camera assisted intake with staff confirmation of every field.
 
 ## Visual assets

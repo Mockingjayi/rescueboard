@@ -185,8 +185,8 @@
           <div class="data-copy">
             <p class="eyebrow">Data source</p>
             <h2 id="dataTitle">Where is this data stored?</h2>
-            <p><strong>Right now: in this browser, on this device only.</strong> Version 1 uses synthetic demo batches saved to browser localStorage. There is no Airtable base, no Google Sheet, and no server database connected yet. That is deliberate, so anyone can open the demo with no account and no keys.</p>
-            <p>Phase 2 can connect Google Sheets or Airtable for shared staff data, then Telegram alerts and an n8n escalation workflow. Until then, use Export CSV to take a copy out, and Reset demo to restore the 48 synthetic batches.</p>
+            <p><strong>Default: in this browser, on this device only.</strong> Public visitors get synthetic demo batches saved to browser localStorage, with no account and no keys.</p>
+            <p>Phase 2 adds optional shared data. Connect your own Google Sheet through its Apps Script web app below, and Windows and phone work from the same batches. Your URL and sync key stay in this browser only. They are never built into the public demo.</p>
             <div class="button-row">
               <button class="button primary" type="button" data-action="export">Export CSV</button>
               <button class="button ghost" type="button" data-action="reset">Reset synthetic demo</button>
@@ -194,6 +194,21 @@
             <p id="importMessage" class="muted" role="status"></p>
           </div>
           <div class="data-tools">
+            <details class="tool-disclosure" id="connect-sheet" open>
+              <summary>Connect shared Sheet</summary>
+              <div class="sync-box">
+                <p class="muted">Paste your Apps Script web app URL and private sync key. Setup guide: apps-script/README.md in the repo. Demo mode stays on until you connect.</p>
+                <label><span>Apps Script URL</span><input id="syncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+                <label><span>Sync key</span><input id="syncKey" type="password" placeholder="Private sync key" autocomplete="off"></label>
+                <div class="button-row">
+                  <button class="button primary small" type="button" id="syncSave">Save connection</button>
+                  <button class="button ghost small" type="button" id="syncPull">Pull from Sheet</button>
+                  <button class="button ghost small" type="button" id="syncPush">Push to Sheet</button>
+                  <button class="button ghost small" type="button" id="syncDisconnect">Disconnect</button>
+                </div>
+                <p id="syncStatus" class="muted" role="status">Demo mode. Not connected to a shared Sheet.</p>
+              </div>
+            </details>
             <details class="tool-disclosure" id="add-batch">
               <summary>Add a batch manually</summary>
               <form id="addForm">
@@ -217,7 +232,7 @@
             </details>
             <details class="tool-disclosure">
               <summary>Import batches from CSV</summary>
-              <p class="muted">Columns: Product, Batch, Quantity, Unit cost NGN, Expiry date, Supplier, Shelf location, Action status. Expiry can be YYYY-MM-DD or YYYY-MM. Import replaces the demo list on this device only.</p>
+              <p class="muted">Columns: Product, Batch, Quantity, Unit cost NGN, Expiry date, Supplier, Shelf location, Action status. Expiry can be YYYY-MM-DD or YYYY-MM. Import replaces the current list. If a shared Sheet is connected, the import pushes to the Sheet.</p>
               <label class="file-label"><span>CSV file</span><input id="csvInput" type="file" accept=".csv,text/csv"></label>
             </details>
           </div>

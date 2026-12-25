@@ -3,6 +3,10 @@
   const L = window.RescueLogic;
   const STORAGE_KEY = "rescueboard-v2";
   const LEGACY_STORAGE_KEY = "rescueboard-v1";
+  const SYNC_STORAGE_KEY = "rescueboard-sync-v1";
+  let syncConnection = loadSyncConnection();
+  let syncPushTimer = null;
+  let syncBusy = false;
   let memoryState = null;
   let storageBlocked = false;
   const today = new Date();
@@ -142,6 +146,121 @@
     state.activity = state.activity.slice(0, 80);
   }
 
+
+  function loadSyncConnection() {
+    try {
+      const saved = JSON.parse(safeStorageGet(SYNC_STORAGE_KEY) || "null");
+      if (saved && typeof saved.url === "string" && saved.url && typeof saved.key === "string" && saved.key) return saved;
+    } catch (error) {
+      console.warn("Saved sync connection could not be read.", error);
+    }
+    return null;
+  }
+
+  function setSyncStatus(text) {
+    const node = el("syncStatus");
+    if (node) node.textContent = text;
+  }
+
+  function renderSyncPanel() {
+    const urlInput = el("syncUrl");
+    const keyInput = el("syncKey");
+    if (!urlInput || !keyInput) return;
+    if (syncConnection) {
+      urlInput.value = syncConnection.url;
+      keyInput.value = syncConnection.key;
+    }
+  }
+
+  async function syncRequest(method, payload) {
+    if (!syncConnection) throw new Error("No shared Sheet connected.");
+    if (method === "GET") {
+      const sep = syncConnection.url.includes("?") ? "&" : "?";
+      const response = await fetch(syncConnection.url + sep + "key=" + encodeURIComponent(syncConnection.key));
+      return response.json();
+    }
+    const response = await fetch(syncConnection.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ key: syncConnection.key }, payload))
+    });
+    return response.json();
+  }
+
+  async function pullFromSheet(reason) {
+    if (!syncConnection || syncBusy) return false;
+    syncBusy = true;
+    setSyncStatus("Pulling batches from shared Sheet...");
+    try {
+      const data = await syncRequest("GET");
+      if (!data || data.ok !== true || !Array.isArray(data.batches)) throw new Error((data && data.error) || "Sheet returned no batches.");
+      const next = normalizeState({ batches: data.batches, activity: data.activity });
+      if (!next) throw new Error("Sheet batches did not pass validation.");
+      state = next;
+      memoryState = state;
+      render();
+      setSyncStatus("Connected. Pulled " + state.batches.length + " batches from shared Sheet" + (reason ? " (" + reason + ")" : "") + ".");
+      return true;
+    } catch (error) {
+      console.warn("Sheet pull failed. Keeping local data.", error);
+      setSyncStatus("Pull failed: " + error.message + " Showing local data on this device.");
+      return false;
+    } finally {
+      syncBusy = false;
+    }
+  }
+
+  async function pushToSheet(reason) {
+    if (!syncConnection) return false;
+    if (syncBusy) { schedulePush(reason); return false; }
+    syncBusy = true;
+    setSyncStatus("Pushing batches to shared Sheet...");
+    try {
+      const data = await syncRequest("POST", { action: "replaceAll", batches: state.batches, activity: state.activity });
+      if (!data || data.ok !== true) throw new Error((data && data.error) || "Sheet rejected the push.");
+      setSyncStatus("Connected. Pushed " + state.batches.length + " batches to shared Sheet" + (reason ? " (" + reason + ")" : "") + ".");
+      return true;
+    } catch (error) {
+      console.warn("Sheet push failed.", error);
+      setSyncStatus("Push failed: " + error.message + " Changes are saved on this device only for now.");
+      return false;
+    } finally {
+      syncBusy = false;
+    }
+  }
+
+  function schedulePush(reason) {
+    if (!syncConnection) return;
+    window.clearTimeout(syncPushTimer);
+    syncPushTimer = window.setTimeout(() => { pushToSheet(reason || "update"); }, 700);
+  }
+
+  function bindSyncEvents() {
+    const save = el("syncSave");
+    if (!save) return;
+    renderSyncPanel();
+    if (syncConnection) setSyncStatus("Connected to a shared Sheet. Pulling latest batches...");
+    save.addEventListener("click", async () => {
+      const url = el("syncUrl").value.trim();
+      const key = el("syncKey").value.trim();
+      if (!url || !key) { setSyncStatus("Paste both the Apps Script URL and the sync key first."); return; }
+      syncConnection = { url, key };
+      safeStorageSet(SYNC_STORAGE_KEY, JSON.stringify(syncConnection));
+      const ok = await pullFromSheet("connection saved");
+      if (!ok) setSyncStatus("Connection saved on this device, but pull failed. Check the URL, key, and Apps Script deployment, then Pull again.");
+    });
+    el("syncPull").addEventListener("click", () => pullFromSheet("manual pull"));
+    el("syncPush").addEventListener("click", () => pushToSheet("manual push"));
+    el("syncDisconnect").addEventListener("click", () => {
+      syncConnection = null;
+      window.clearTimeout(syncPushTimer);
+      try { window.localStorage.removeItem(SYNC_STORAGE_KEY); } catch (error) { console.warn(error); }
+      el("syncUrl").value = "";
+      el("syncKey").value = "";
+      setSyncStatus("Disconnected. Demo mode on this device. The shared Sheet was not changed.");
+    });
+  }
+
   function enrichedBatches() {
     return state.batches.map((b) => L.enrich(b, today)).sort(L.compareFEFO);
   }
@@ -216,6 +335,9 @@
   }
 
   function renderLoadError() {
+    if (syncConnection) {
+      pullFromSheet("on load").catch((error) => console.warn("Initial sheet pull failed.", error));
+    }
     const label = el("asOfLabel");
     if (label) label.textContent = "Demo data could not load. Use Reset demo to restore the synthetic batches.";
     const stats = el("overviewStats");
@@ -284,7 +406,7 @@
     const expired = summary.find((s) => s.bucket === "expired");
     const overdue = batches.filter((b) => b.dueDate && L.daysToExpiry(b.dueDate, today) < 0 && !["Returned", "Disposed", "Quarantined"].includes(b.status)).length;
     const demoPill = document.querySelector(".demo-pill");
-    if (demoPill) demoPill.textContent = batches.length + " batches on this device";
+    if (demoPill) demoPill.textContent = batches.length + (syncConnection ? " batches, shared Sheet connected" : " synthetic batches");
     el("asOfLabel").textContent = "As of " + today.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ". Synthetic demo. Entered cost only.";
     const kpis = [
       ["Value at risk", money(moneyStates.atRisk), "Expired plus next 90 days. Excludes confirmed recovered and written off.", "", "clear"],
@@ -614,6 +736,7 @@
       raw.outcomeConfirmed = event.target.value === "true";
       logActivity(batch.product + " outcome confirmed set to " + (raw.outcomeConfirmed ? "yes" : "no") + ".");
       render();
+      schedulePush("outcome update");
       const message = el("detailMessage");
       if (message) message.textContent = "Outcome saved. Money states updated.";
     });
@@ -622,6 +745,7 @@
       raw.draftState = "Draft saved";
       logActivity("Supplier draft saved for " + batch.product + ".");
       render();
+      schedulePush("draft saved");
       openDetail(id);
       el("detailMessage").textContent = "Draft saved on this device.";
     });
@@ -631,6 +755,7 @@
       if (raw.status === "Needs review" || raw.status === "Move to front") raw.status = "Return requested";
       logActivity("Supplier draft approved for " + batch.product + ". Status: " + raw.status + ".");
       render();
+      schedulePush("draft approved");
       openDetail(id);
       el("detailMessage").textContent = "Draft approved. Copy it to send through your normal supplier channel.";
     });
@@ -658,6 +783,7 @@
     if (nextStatus !== "Returned") raw.outcomeConfirmed = false;
     logActivity(raw.product + " moved from " + previous + " to " + nextStatus + ".");
     render();
+      schedulePush("status change");
     openDetail(selectedId);
   }
 
@@ -721,6 +847,7 @@
     state.batches = imported;
     logActivity("Imported " + imported.length + " batches from CSV on this device.");
     render();
+      schedulePush("CSV import");
     return imported.length;
   }
 
@@ -797,6 +924,7 @@
       logActivity("Added batch " + batch.product + " (" + batch.batchCode + ").");
       event.target.reset();
       render();
+      schedulePush("batch added");
       setFilters({ bucket: "", shelf: "", status: "", supplier: "", query: batch.batchCode }, true);
     });
     el("csvInput").addEventListener("change", async (event) => {
@@ -804,7 +932,7 @@
       if (!file) return;
       try {
         const count = importCsv(await file.text());
-        el("importMessage").textContent = "Imported " + count + " batches. Data stays on this device.";
+        el("importMessage").textContent = "Imported " + count + " batches." + (syncConnection ? " Pushing to shared Sheet." : " Data stays on this device.");
         clearAllFilters(true);
       } catch (error) {
         el("importMessage").textContent = error.message;
@@ -815,8 +943,9 @@
       state = freshDemoState("Synthetic demo reset. Data remains in this browser only.");
       memoryState = state;
       clearAllFilters(false);
-      el("importMessage").textContent = "Synthetic demo reset. 48 batches restored on this device.";
+      el("importMessage").textContent = "Synthetic demo reset. 48 batches restored" + (syncConnection ? " and pushing to shared Sheet." : " on this device.");
       render();
+      schedulePush("demo reset");
     }
     document.querySelectorAll("[data-action]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -855,6 +984,7 @@
   function init() {
     try {
       bindEvents();
+      bindSyncEvents();
     } catch (error) {
       console.error("Event binding failed. Rendering demo anyway.", error);
     }
@@ -870,6 +1000,9 @@
       showView(viewFromHash(), { replaceHash: true, scroll: false });
     } catch (error) {
       console.warn("Initial view switch failed. Dashboard remains visible.", error);
+    }
+    if (syncConnection) {
+      pullFromSheet("on load").catch((error) => console.warn("Initial sheet pull failed.", error));
     }
     const label = el("asOfLabel");
     if (label && /Loading demo data/i.test(label.textContent || "")) {
