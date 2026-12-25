@@ -14,6 +14,11 @@ check("days to expiry", () => {
 check("month year expiry uses end of month", () => {
   assert.equal(L.toISODate(L.parseExpiry("2027-02")), "2027-02-28");
   assert.equal(L.toISODate(L.parseExpiry("02/2028")), "2028-02-29");
+  assert.equal(L.toISODate(L.parseExpiry("2024-02")), "2024-02-29");
+  assert.equal(L.toISODate(L.parseExpiry("2100-02")), "2100-02-28");
+  assert.equal(L.toISODate(L.parseExpiry("2026-12")), "2026-12-31");
+  assert.equal(L.toISODate(L.parseExpiry("12/2026")), "2026-12-31");
+  assert.equal(L.toISODate(L.parseExpiry("12-2027")), "2027-12-31");
 });
 
 check("buckets", () => {
