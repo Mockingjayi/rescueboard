@@ -10,6 +10,8 @@ This connects RescueBoard to one shared Google Sheet, so Windows and phone can w
 
 ## Setup, step by step
 
+Use your automation account for this setup, not your main account for jobs and important mail. The Sheet, Apps Script project, triggers, and Script Properties should all live under that automation account.
+
 1. Open your RescueBoard spreadsheet in Google Sheets.
 2. Click Extensions, then Apps Script.
 3. Delete any starter code in Code.gs.
@@ -52,7 +54,7 @@ Edit Code.gs, then Deploy, Manage deployments, edit, New version, Deploy. The we
 
 This is the free permanent alert layer. It keeps working after any n8n trial ends, because Apps Script runs it on a daily trigger.
 
-Status: code ready in Code.gs. Bot connection is pending until the owner creates a bot and adds the token and chat id to Script Properties. No token is in this repo.
+Status: live for the owner demo. The bot @RescueBoardAlertsBot sent a test digest received on 2026-12-26. Use a dedicated automation account for the Sheet, Apps Script project, triggers, and bot properties, and keep the main account for jobs and important mail. Token and chat id live only in Script Properties. No token, chat id, sheet id, endpoint, or sync key is in this repo.
 
 ### Create the Telegram bot
 

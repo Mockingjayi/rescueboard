@@ -102,7 +102,7 @@ Honest limits: this is demo grade security. Connection saving is the user's choi
 
 ## Phase 3: Telegram alerts and n8n workflow
 
-Telegram code is ready in `apps-script/Code.gs`: a daily digest at 7:00 am Africa/Lagos, an urgent alert for expired or 7 day batches, and an email fallback. Bot connection is pending until the owner creates a Telegram bot and adds the token and chat id to Script Properties. No token is in this repo. Setup guide: `apps-script/README.md`.
+Telegram digest is live for the owner demo: a daily digest at 7:00 am Africa/Lagos, an urgent alert for expired or 7 day batches, and an email fallback. The bot is @RescueBoardAlertsBot. A test digest was received on 2026-12-26. The Sheet and Apps Script backend run under the owner's automation account, separate from the main account used for jobs and important mail. Token and chat id live only in Script Properties. No token, chat id, sheet id, endpoint, or sync key is in this repo. Setup guide: `apps-script/README.md`.
 
 An importable n8n workflow is prepared in `n8n/rescueboard-daily-digest.workflow.json`: schedule, read batches, calculate Todays 5, send Telegram, log activity. The n8n trial has not been started. Start it only when ready to demo inside 14 days. Apps Script stays the permanent sender after any trial ends. Guide: `n8n/README.md`.
 
