@@ -100,15 +100,19 @@ Setup guide: `apps-script/README.md`. Backend code: `apps-script/Code.gs`. In sh
 
 Honest limits: this is demo grade security. Connection saving is the user's choice. Remember on this device is checked by default and saves the URL and key in that browser localStorage, so the app pulls on load. Uncheck it on a shared pharmacy device and the connection lives only in sessionStorage for that session. Disconnect clears both. Anyone with the URL and key can read and write that sheet. Rotate the key if it leaks. Keep real client stock out of a demo sheet.
 
+## Phase 3: Telegram alerts and n8n workflow
+
+Telegram code is ready in `apps-script/Code.gs`: a daily digest at 7:00 am Africa/Lagos, an urgent alert for expired or 7 day batches, and an email fallback. Bot connection is pending until the owner creates a Telegram bot and adds the token and chat id to Script Properties. No token is in this repo. Setup guide: `apps-script/README.md`.
+
+An importable n8n workflow is prepared in `n8n/rescueboard-daily-digest.workflow.json`: schedule, read batches, calculate Todays 5, send Telegram, log activity. The n8n trial has not been started. Start it only when ready to demo inside 14 days. Apps Script stays the permanent sender after any trial ends. Guide: `n8n/README.md`.
+
 ## Later adapters
 
 Good next steps, each as a separate issue:
 
 1. Airtable adapter: sync batches and action states for owners who already use Airtable.
-2. Telegram alerts: weekly digest and urgent 30 day alerts with inline action buttons.
-3. Gemini drafts: optional AI polish for supplier drafts, with human approval and no key in browser code.
-4. n8n workflow: scheduled digest, escalation for overdue actions, and supplier follow up.
-6. Snap to Log: camera assisted intake with staff confirmation of every field.
+2. Gemini drafts: optional AI polish for supplier drafts, with human approval and no key in browser code.
+3. Snap to Log: camera assisted intake with staff confirmation of every field.
 
 ## Visual assets
 

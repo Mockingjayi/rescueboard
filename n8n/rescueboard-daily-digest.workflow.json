@@ -1,0 +1,174 @@
+{
+  "name": "RescueBoard Daily Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## RescueBoard daily digest\nPrepared workflow. Do not start the n8n 14 day trial until demo day is ready.\nReplace every PLACEHOLDER. Never paste real keys into GitHub.\nApps Script Telegram layer stays permanent after the trial ends.",
+        "height": 220,
+        "width": 460
+      },
+      "id": "sticky-1",
+      "name": "Read me first",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-1",
+      "name": "Every day 7am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://script.google.com/macros/s/PLACEHOLDER_DEPLOYMENT_ID/exec",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "={{ $env.RESCUEBOARD_SYNC_KEY || 'PLACEHOLDER_SYNC_KEY' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-get-1",
+      "name": "Get batches from Apps Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Replace PLACEHOLDER_DEPLOYMENT_ID with your Apps Script web app id. Put the sync key in n8n credentials or environment, never in GitHub."
+    },
+    {
+      "parameters": {
+        "jsCode": "const batches = ($json.batches || []);\nconst today = new Date(); today.setHours(0,0,0,0);\nfunction days(b){ return Math.round((new Date(b.expiryDate) - today) / 86400000); }\nfunction value(b){ return Math.max(0, Number(b.quantity)||0) * Math.max(0, Number(b.unitCost)||0); }\nfunction bucket(d){ return d < 0 ? 'expired' : d <= 30 ? 'urgent' : d <= 60 ? 'soon' : d <= 90 ? 'watch' : 'monitor'; }\nconst enriched = batches.map(b => ({...b, days: days(b), bucket: bucket(days(b)), value: value(b)}));\nconst expired = enriched.filter(b => b.bucket === 'expired' && b.status !== 'Disposed');\nconst urgent = enriched.filter(b => b.bucket === 'urgent');\nconst atRisk = enriched.filter(b => b.bucket !== 'monitor' && !['Returned','Disposed'].includes(b.status)).reduce((s,b)=>s+b.value,0);\nconst score = b => ({expired:1000,urgent:700,soon:400,watch:200,monitor:0}[b.bucket]||0) + Math.max(0,90-b.days) + Math.min(300, Math.round(b.value/1000));\nconst top = enriched.filter(b => b.bucket !== 'monitor' && !['Returned','Disposed','Quarantined'].includes(b.status)).sort((a,b)=>score(b)-score(a)).slice(0,5);\nconst ngn = v => 'NGN ' + Math.round(v).toLocaleString('en-NG');\nconst lines = ['RescueBoard daily digest (n8n)','',\n 'Expired, quarantine now: ' + expired.length + ' batches, ' + ngn(expired.reduce((s,b)=>s+b.value,0)) + ' at risk.',\n 'Urgent, 0 to 30 days: ' + urgent.length + ' batches, ' + ngn(urgent.reduce((s,b)=>s+b.value,0)) + ' at risk.',\n 'Total value at risk inside 90 days: ' + ngn(atRisk) + '.','', 'Todays 5:'];\ntop.forEach((b,i)=> lines.push((i+1)+'. '+b.product+' ('+b.batchCode+'), '+b.shelf+', '+(b.days<0?'expired '+Math.abs(b.days)+' days ago':b.days+' days left')+', '+ngn(b.value)+', owner '+(b.owner||'Owner')+'.'));\nlines.push('', 'Open RescueBoard: https://mockingjayi.github.io/rescueboard/');\nreturn [{ json: { text: lines.join('\\n'), expiredCount: expired.length, urgentCount: urgent.length, atRisk } }];"
+      },
+      "id": "code-1",
+      "name": "Calculate buckets and Todays 5",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "PLACEHOLDER_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "id": "telegram-1",
+      "name": "Send Telegram digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "PLACEHOLDER_CREDENTIAL_ID",
+          "name": "RescueBoard Telegram Bot"
+        }
+      },
+      "notes": "Create a Telegram credential in n8n with your BotFather token. Replace chat id placeholder."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/PLACEHOLDER_DEPLOYMENT_ID/exec",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ key: 'PLACEHOLDER_SYNC_KEY', action: 'addActivity', text: 'Daily digest sent via n8n.' }) }}",
+        "options": {}
+      },
+      "id": "http-post-1",
+      "name": "Log activity in Sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "notes": "Same placeholder deployment id and sync key as the GET node. Use credentials or environment in real n8n."
+    }
+  ],
+  "connections": {
+    "Every day 7am": {
+      "main": [
+        [
+          {
+            "node": "Get batches from Apps Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get batches from Apps Script": {
+      "main": [
+        [
+          {
+            "node": "Calculate buckets and Todays 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate buckets and Todays 5": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram digest": {
+      "main": [
+        [
+          {
+            "node": "Log activity in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Africa/Lagos",
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

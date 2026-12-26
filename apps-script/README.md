@@ -47,3 +47,45 @@ This connects RescueBoard to one shared Google Sheet, so Windows and phone can w
 ## Updating the backend later
 
 Edit Code.gs, then Deploy, Manage deployments, edit, New version, Deploy. The web app URL stays the same.
+
+## Phase 3A: Telegram daily digest, permanent layer
+
+This is the free permanent alert layer. It keeps working after any n8n trial ends, because Apps Script runs it on a daily trigger.
+
+Status: code ready in Code.gs. Bot connection is pending until the owner creates a bot and adds the token and chat id to Script Properties. No token is in this repo.
+
+### Create the Telegram bot
+
+1. Open Telegram and search for BotFather. Check it is the official BotFather account.
+2. Send `/newbot`.
+3. Give the bot a display name, for example RescueBoard Alerts.
+4. Give it a username ending in bot, for example rescueboard_alerts_bot. Pick your own if taken.
+5. BotFather replies with a bot token. Treat it like a password. Do not paste it into GitHub, chat screenshots, or Code.gs.
+6. Open your new bot chat and press Start. Send it one message, for example hello. A bot cannot message you first until you start it.
+
+### Get your chat id
+
+1. In a browser, open the Telegram getUpdates address for your bot, using your token in place of the placeholder: `https://api.telegram.org/botPLACEHOLDER_TOKEN/getUpdates`
+2. Find the chat object in the reply and copy its id number. That is your chat id.
+3. Close that tab. Do not share the address, because it contains your token.
+
+### Add Script Properties
+
+In the Apps Script project, gear icon, Project Settings, Script Properties, add:
+
+1. `TELEGRAM_BOT_TOKEN`: the BotFather token.
+2. `TELEGRAM_CHAT_ID`: your chat id number.
+3. `ALERT_EMAIL`: optional fallback email. If Telegram is missing or fails and this is set, the digest goes by email instead.
+4. `APP_URL`: optional. Defaults to the public RescueBoard demo link.
+
+### Turn on the daily trigger and test
+
+1. Paste the latest Code.gs, then Deploy, Manage deployments, edit, New version, Deploy. The web app URL stays the same.
+2. In the Apps Script editor, choose function `setupDailyTrigger` and click Run. Approve permissions if Google asks. This creates a 7:00 am Africa/Lagos daily digest trigger and a 7:05 am urgent alert trigger. Running it again replaces old ones, so it is safe to repeat.
+3. Test now without waiting: choose `sendTelegramDigest` and Run. You should get the digest in Telegram, and an activity row is logged in the Sheet.
+4. Or test through the web app with your sync key: POST action `sendDigestNow`, or `sendUrgentNow` for expired and 7 day batches only.
+5. To stop alerts, run `removeDailyTrigger`.
+
+### What the digest says
+
+Expired quarantine count and value, urgent 0 to 30 day count and value, total value at risk inside 90 days, Todays 5 with shelf, days left, value, owner and next action, plus the app link. Urgent alert fires only when a batch is expired or inside 7 days.
