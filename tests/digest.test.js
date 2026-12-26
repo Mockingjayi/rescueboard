@@ -17,15 +17,20 @@ const batches = [
 ];
 
 const digest = buildDailyDigest(batches, today);
-assert.ok(digest.includes("Expired, quarantine now: 1 batches, NGN 10,000"), digest);
-assert.ok(digest.includes("Urgent, 0 to 30 days: 1 batches, NGN 10,000"), digest);
+assert.ok(digest.includes("✅ RescueBoard daily digest:"), digest);
+assert.ok(digest.includes("✅ Expired, quarantine now: 1 batches, NGN 10,000"), digest);
+assert.ok(digest.includes("✅ Urgent, 0 to 30 days: 1 batches, NGN 10,000"), digest);
 assert.ok(digest.includes("Total value at risk inside 90 days: NGN 20,000"), digest);
-assert.ok(digest.includes("1. Expired Syrup"), digest);
+assert.ok(digest.includes("➡️ 1. Expired Syrup"), digest);
+assert.ok(!digest.includes("\n- "), digest);
+assert.ok(!digest.includes("0-30"), digest);
 assert.ok(digest.includes("Quarantine now"), digest);
 assert.ok(digest.includes("https://example.test/rescueboard/"), digest);
 
 const urgent = buildUrgentAlert(batches, today);
-assert.ok(urgent.includes("Expired Syrup"), urgent);
+assert.ok(urgent.includes("✅ RescueBoard urgent alert:"), urgent);
+assert.ok(urgent.includes("➡️ Expired Syrup"), urgent);
+assert.ok(!urgent.includes("\n- "), urgent);
 assert.ok(!urgent.includes("Calm Cream"), urgent);
 assert.strictEqual(buildUrgentAlert([batches[2]], today), "");
 

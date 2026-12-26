@@ -212,20 +212,20 @@ function buildDailyDigest(batches, today) {
   }).sort(function (a, b) { return rescueScore_(b) - rescueScore_(a); }).slice(0, 5);
   var appUrl = PropertiesService.getScriptProperties().getProperty("APP_URL") || "https://mockingjayi.github.io/rescueboard/";
   var lines = [];
-  lines.push("RescueBoard daily digest");
+  lines.push("✅ RescueBoard daily digest:");
   lines.push("Date: " + Utilities.formatDate(asOf, "Africa/Lagos", "yyyy-MM-dd"));
   lines.push("");
-  lines.push("Expired, quarantine now: " + expired.length + " batches, " + formatNGN_(sumValue_(expired)) + " at risk.");
-  lines.push("Urgent, 0 to 30 days: " + urgent.length + " batches, " + formatNGN_(sumValue_(urgent)) + " at risk.");
-  lines.push("Total value at risk inside 90 days: " + formatNGN_(atRisk) + ".");
+  lines.push("✅ Expired, quarantine now: " + expired.length + " batches, " + formatNGN_(sumValue_(expired)) + " at risk.");
+  lines.push("✅ Urgent, 0 to 30 days: " + urgent.length + " batches, " + formatNGN_(sumValue_(urgent)) + " at risk.");
+  lines.push("✅ Total value at risk inside 90 days: " + formatNGN_(atRisk) + ".");
   lines.push("");
   lines.push("Todays 5:");
-  if (!top.length) lines.push("No rescue jobs today. Keep monitoring.");
+  if (!top.length) lines.push("✅ No rescue jobs today. Keep monitoring.");
   top.forEach(function (b, i) {
-    lines.push((i + 1) + ". " + b.product + " (" + b.batchCode + "), " + b.shelf + ", " +
+    lines.push("➡️ " + (i + 1) + ". " + b.product + " (" + b.batchCode + "), " + b.shelf + ", " +
       (b.days < 0 ? "expired " + Math.abs(b.days) + " days ago" : b.days + " days left") +
       ", " + formatNGN_(b.value) + ", owner " + (b.owner || "Owner") + ".");
-    lines.push("   Next: " + nextAction_(b));
+    lines.push("   ✅ Next: " + nextAction_(b));
   });
   lines.push("");
   lines.push("Open RescueBoard: " + appUrl);
@@ -241,9 +241,9 @@ function buildUrgentAlert(batches, today) {
     .sort(function (a, b) { return a.days - b.days || b.value - a.value; });
   if (!hot.length) return "";
   var appUrl = PropertiesService.getScriptProperties().getProperty("APP_URL") || "https://mockingjayi.github.io/rescueboard/";
-  var lines = ["RescueBoard urgent alert", ""];
+  var lines = ["✅ RescueBoard urgent alert:", ""];
   hot.slice(0, 10).forEach(function (b) {
-    lines.push("- " + b.product + " (" + b.batchCode + "), " + b.shelf + ", " +
+    lines.push("➡️ " + b.product + " (" + b.batchCode + "), " + b.shelf + ", " +
       (b.days < 0 ? "expired " + Math.abs(b.days) + " days ago. Quarantine now." : b.days + " days left. Act today.") +
       " " + formatNGN_(b.value) + ", owner " + (b.owner || "Owner") + ".");
   });
